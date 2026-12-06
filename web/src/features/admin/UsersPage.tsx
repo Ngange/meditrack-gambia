@@ -66,7 +66,7 @@ function Detail({ id, onChanged, onClose }: { id: string; onChanged: () => void;
   const { user: u } = data;
 
   return (
-    <section className="a-card ad-detail" aria-label="User details">
+    <section className="a-card adm-detail" aria-label="User details">
       <div className="a-item-top">
         <h3>{nameOf(u)}</h3>
         <button type="button" className="a-btn a-btn-sm" onClick={onClose}>
@@ -115,7 +115,7 @@ function Detail({ id, onChanged, onClose }: { id: string; onChanged: () => void;
 
       {msg && <p className="a-note">{msg}</p>}
       {panel === 'delete' ? (
-        <div className="ad-reason">
+        <div className="adm-reason">
           <p>
             <strong>This cannot be undone.</strong>{' '}
             {u.role === 'patient'
@@ -126,7 +126,7 @@ function Detail({ id, onChanged, onClose }: { id: string; onChanged: () => void;
           <input id="del-email" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
           <label htmlFor="why-user">Reason (kept in the log)</label>
           <textarea id="why-user" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
-          <div className="ad-actions">
+          <div className="adm-actions">
             <button type="button" className="a-btn a-btn-sm a-btn-danger" disabled={busy || !typed.trim() || !reason.trim()} onClick={destroy}>
               {busy ? 'Deleting…' : 'Delete for good'}
             </button>
@@ -136,7 +136,7 @@ function Detail({ id, onChanged, onClose }: { id: string; onChanged: () => void;
           </div>
         </div>
       ) : panel === null ? (
-        <div className="ad-actions">
+        <div className="adm-actions">
           {u.status === 'active' ? (
             <button type="button" className="a-btn a-btn-sm a-btn-danger" onClick={() => setPanel('suspend')}>
               Suspend
@@ -159,7 +159,7 @@ function Detail({ id, onChanged, onClose }: { id: string; onChanged: () => void;
           </button>
         </div>
       ) : (
-        <div className="ad-reason">
+        <div className="adm-reason">
           <p>
             {panel === 'suspend' && 'The person is signed out at once and cannot log in until you reactivate them. Their records are not touched.'}
             {panel === 'reactivate' && 'They will be able to log in again. Their phones must sign in again.'}
@@ -167,7 +167,7 @@ function Detail({ id, onChanged, onClose }: { id: string; onChanged: () => void;
           </p>
           <label htmlFor="why-user">{panel === 'suspend' ? 'Reason (kept in the log)' : 'Note (optional)'}</label>
           <textarea id="why-user" value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
-          <div className="ad-actions">
+          <div className="adm-actions">
             <button type="button" className={`a-btn a-btn-sm ${panel === 'suspend' ? 'a-btn-danger' : 'a-btn-primary'}`} disabled={busy} onClick={() => run(panel)}>
               {busy ? 'Saving…' : 'Confirm'}
             </button>
@@ -187,7 +187,7 @@ function Detail({ id, onChanged, onClose }: { id: string; onChanged: () => void;
       {data.logins.length === 0 ? (
         <p className="a-meta">None recorded yet.</p>
       ) : (
-        <ul className="ad-mini">
+        <ul className="adm-mini">
           {data.logins.map((l, i) => (
             <li key={i}>
               <span className={l.success ? '' : 'a-error'}>{REASON[l.reason] ?? l.reason}</span>
@@ -202,7 +202,7 @@ function Detail({ id, onChanged, onClose }: { id: string; onChanged: () => void;
       {data.devices && data.devices.length > 0 && (
         <>
           <h4>Phones</h4>
-          <ul className="ad-mini">
+          <ul className="adm-mini">
             {data.devices.map((d, i) => (
               <li key={i}>
                 <span>{d.device_name || d.platform}</span>
@@ -217,7 +217,7 @@ function Detail({ id, onChanged, onClose }: { id: string; onChanged: () => void;
       {data.admin_actions.length > 0 && (
         <>
           <h4>Administrator actions</h4>
-          <ul className="ad-mini">
+          <ul className="adm-mini">
             {data.admin_actions.map((a, i) => (
               <li key={i}>
                 <span>
@@ -276,10 +276,10 @@ export function UsersPage() {
   }
 
   return (
-    <div className="ad-page ad-wide">
+    <div className="adm-page adm-wide">
       <h2>Users</h2>
       <p className="a-meta">Search by name, email or patient code.</p>
-      <div className="ad-filters">
+      <div className="adm-filters">
         <input type="search" aria-label="Search users" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Account type" value={role} onChange={(e) => setRole(e.target.value)}>
           <option value="">Patients and doctors</option>
@@ -293,7 +293,7 @@ export function UsersPage() {
         </select>
       </div>
 
-      <div className={`ad-split${picked ? ' has-detail' : ''}`}>
+      <div className={`adm-split${picked ? ' has-detail' : ''}`}>
         <div>
           {error ? (
             <ErrorCard message={error} onRetry={() => setTick((n) => n + 1)} />
@@ -302,15 +302,15 @@ export function UsersPage() {
           ) : rows.length === 0 ? (
             <p className="a-meta">No one matches.</p>
           ) : (
-            <ul className="ad-list">
+            <ul className="adm-list">
               {rows.map((u) => (
                 <li key={u.user_id}>
-                  <button type="button" className={`a-card ad-row${picked === u.user_id ? ' is-on' : ''}`} onClick={() => setPicked(u.user_id)}>
-                    <span className="ad-row-main">
+                  <button type="button" className={`a-card adm-row${picked === u.user_id ? ' is-on' : ''}`} onClick={() => setPicked(u.user_id)}>
+                    <span className="adm-row-main">
                       <strong>{nameOf(u)}</strong>
                       <span className="a-meta">{u.email}</span>
                     </span>
-                    <span className="ad-row-side">
+                    <span className="adm-row-side">
                       <Pill tone={u.role === 'provider' ? 'blue' : undefined}>{u.role === 'provider' ? 'Doctor' : 'Patient'}</Pill>
                       {u.status === 'suspended' && <Pill tone="red">Suspended</Pill>}
                       <span className="a-meta">last login {day(u.last_login)}</span>

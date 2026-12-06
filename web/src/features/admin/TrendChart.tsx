@@ -30,24 +30,24 @@ export function TrendChart({ title, days, series }: Props) {
   }
 
   return (
-    <figure className="ad-chart" aria-labelledby={`${id}-t`}>
-      <div className="ad-chart-head">
+    <figure className="adm-chart" aria-labelledby={`${id}-t`}>
+      <div className="adm-chart-head">
         <figcaption id={`${id}-t`}>{title}</figcaption>
         <button type="button" className="a-btn a-btn-sm" onClick={() => setTable((t) => !t)}>
           {table ? 'Show chart' : 'Show as table'}
         </button>
       </div>
-      <ul className="ad-legend">
+      <ul className="adm-legend">
         {series.map((s) => (
           <li key={s.name}>
-            <span className={`ad-swatch ad-s${s.slot}`} aria-hidden="true" /> {s.name}
+            <span className={`adm-swatch adm-s${s.slot}`} aria-hidden="true" /> {s.name}
           </li>
         ))}
       </ul>
 
       {table ? (
-        <div className="ad-table-wrap">
-          <table className="ad-table">
+        <div className="adm-table-wrap">
+          <table className="adm-table">
             <thead>
               <tr>
                 <th>Day</th>
@@ -69,44 +69,44 @@ export function TrendChart({ title, days, series }: Props) {
           </table>
         </div>
       ) : (
-        <div className="ad-plot">
+        <div className="adm-plot">
           <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}, last ${days.length} days`} onMouseMove={move} onMouseLeave={() => setHover(null)}>
             {ticks.map((t) => (
               <g key={t}>
-                <line className="ad-grid" x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} />
-                <text className="ad-axis" x={PAD.l - 6} y={y(t) + 4} textAnchor="end">
+                <line className="adm-grid" x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} />
+                <text className="adm-axis" x={PAD.l - 6} y={y(t) + 4} textAnchor="end">
                   {t}
                 </text>
               </g>
             ))}
             {[0, Math.floor((days.length - 1) / 2), days.length - 1].map((i) => (
-              <text key={i} className="ad-axis" x={x(i)} y={H - 8} textAnchor={i === 0 ? 'start' : i === days.length - 1 ? 'end' : 'middle'}>
+              <text key={i} className="adm-axis" x={x(i)} y={H - 8} textAnchor={i === 0 ? 'start' : i === days.length - 1 ? 'end' : 'middle'}>
                 {short(days[i])}
               </text>
             ))}
             {series.map((s) => (
-              <polyline key={s.name} className={`ad-line ad-st${s.slot}`} fill="none" points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
+              <polyline key={s.name} className={`adm-line adm-st${s.slot}`} fill="none" points={s.values.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
             ))}
             {hover !== null && (
               <g>
-                <line className="ad-cross" x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} />
+                <line className="adm-cross" x1={x(hover)} x2={x(hover)} y1={PAD.t} y2={H - PAD.b} />
                 {series.map((s) => (
-                  <circle key={s.name} className={`ad-dot ad-sf${s.slot}`} cx={x(hover)} cy={y(s.values[hover])} r="4.5" />
+                  <circle key={s.name} className={`adm-dot adm-sf${s.slot}`} cx={x(hover)} cy={y(s.values[hover])} r="4.5" />
                 ))}
               </g>
             )}
           </svg>
           {hover !== null && (
-            <div className="ad-tip" style={{ left: `${(x(hover) / W) * 100}%` }} role="status">
+            <div className="adm-tip" style={{ left: `${(x(hover) / W) * 100}%` }} role="status">
               <strong>{short(days[hover])}</strong>
               {series.map((s) => (
                 <span key={s.name}>
-                  <span className={`ad-swatch ad-s${s.slot}`} aria-hidden="true" /> {s.name}: {s.values[hover]}
+                  <span className={`adm-swatch adm-s${s.slot}`} aria-hidden="true" /> {s.name}: {s.values[hover]}
                 </span>
               ))}
             </div>
           )}
-          {empty && <p className="ad-empty a-meta">Nothing to show yet. Activity appears here as people use the system.</p>}
+          {empty && <p className="adm-empty a-meta">Nothing to show yet. Activity appears here as people use the system.</p>}
         </div>
       )}
     </figure>

@@ -18,7 +18,7 @@ export function SecurityPage() {
   const t = data.thresholds;
 
   return (
-    <div className="ad-page">
+    <div className="adm-page">
       <h2>Security</h2>
       <p className="a-meta">
         A flag appears when {t.failedLogins} or more logins fail for one email in {t.windowHours} hours, when a doctor enters {t.failedPins} or more wrong PINs in {t.windowHours} hours,
@@ -27,9 +27,9 @@ export function SecurityPage() {
       {data.flags.length === 0 ? (
         <p className="a-card">Nothing unusual right now.</p>
       ) : (
-        <ul className="ad-list">
+        <ul className="adm-list">
           {data.flags.map((fl, i) => (
-            <li key={i} className="a-card ad-flag">
+            <li key={i} className="a-card adm-flag">
               <div className="a-item-top">
                 <h3>{fl.title}</h3>
                 <Pill tone={TONE[fl.severity]}>{LABEL[fl.severity]}</Pill>

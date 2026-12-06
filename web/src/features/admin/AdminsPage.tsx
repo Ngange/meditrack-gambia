@@ -41,7 +41,7 @@ function NewAdmin({ onCreated }: { onCreated: () => void }) {
   }
 
   return (
-    <div className="ad-form-wrap">
+    <div className="adm-form-wrap">
       {made && (
         <p className="a-note">
           Created {made}. Give them the temporary password in person or by a private message. They must choose their own at first login.
@@ -52,7 +52,7 @@ function NewAdmin({ onCreated }: { onCreated: () => void }) {
           Add an administrator
         </button>
       ) : (
-        <form className="a-card ad-form" onSubmit={submit}>
+        <form className="a-card adm-form" onSubmit={submit}>
           <h3>New administrator</h3>
           <label htmlFor="na-email">Email</label>
           <input id="na-email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -65,7 +65,7 @@ function NewAdmin({ onCreated }: { onCreated: () => void }) {
               ⚠ {error}
             </p>
           )}
-          <div className="ad-actions">
+          <div className="adm-actions">
             <button type="submit" className="a-btn a-btn-primary" disabled={busy}>
               {busy ? 'Creating…' : 'Create administrator'}
             </button>
@@ -99,10 +99,10 @@ function AdminRow({ a, isMe, onDeleted }: { a: AdminAccount; isMe: boolean; onDe
   }
 
   return (
-    <li className="a-card ad-event">
+    <li className="a-card adm-event">
       <div className="a-item-top">
         <strong>{a.email}</strong>
-        <span className="ad-row-side">
+        <span className="adm-row-side">
           {isMe && <Pill tone="blue">You</Pill>}
           {a.must_change_password && <Pill tone="warn">Temporary password</Pill>}
         </span>
@@ -111,20 +111,20 @@ function AdminRow({ a, isMe, onDeleted }: { a: AdminAccount; isMe: boolean; onDe
         Added {formatDate(a.created_at.slice(0, 10))} · last login {when(a.last_login)}
       </span>
       {!isMe && !panel && (
-        <div className="ad-actions">
+        <div className="adm-actions">
           <button type="button" className="a-btn a-btn-sm a-btn-danger" onClick={() => setPanel(true)}>
             Delete administrator
           </button>
         </div>
       )}
       {panel && (
-        <div className="ad-reason">
+        <div className="adm-reason">
           <p>This removes their login for good. Their past actions stay in the log. To confirm, type their email and give a reason.</p>
           <label htmlFor={`da-${a.user_id}`}>Type {a.email}</label>
           <input id={`da-${a.user_id}`} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
           <label htmlFor={`dw-${a.user_id}`}>Reason</label>
           <textarea id={`dw-${a.user_id}`} value={why} maxLength={500} onChange={(e) => setWhy(e.target.value)} />
-          <div className="ad-actions">
+          <div className="adm-actions">
             <button type="button" className="a-btn a-btn-sm a-btn-danger" disabled={busy || !typed.trim() || !why.trim()} onClick={remove}>
               {busy ? 'Deleting…' : 'Delete for good'}
             </button>
@@ -149,7 +149,7 @@ export function AdminsPage() {
   const { data, loading, error, reload } = useFetch(f);
 
   return (
-    <div className="ad-page">
+    <div className="adm-page">
       <h2>Administrators</h2>
       <p className="a-meta">Everyone who can sign in to this console. You cannot delete yourself.</p>
       <NewAdmin onCreated={reload} />
@@ -158,7 +158,7 @@ export function AdminsPage() {
       ) : error || !data ? (
         <ErrorCard message={error || 'Could not load the administrators.'} onRetry={reload} />
       ) : (
-        <ul className="ad-list">
+        <ul className="adm-list">
           {data.map((a) => (
             <AdminRow key={a.user_id} a={a} isMe={a.user_id === user?.userId} onDeleted={reload} />
           ))}
