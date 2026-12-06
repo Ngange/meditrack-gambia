@@ -68,6 +68,9 @@ export function LoginPage() {
           <p style={{ textAlign: 'center', marginTop: 4, color: 'var(--color-text-secondary)' }}>
             Are you a doctor? <Link to="/register/doctor" style={{ color: 'var(--color-primary)' }}>Register here</Link>
           </p>
+          <p style={{ textAlign: 'center', marginTop: 4, color: 'var(--color-text-secondary)' }}>
+            On Android? <Link to="/app" style={{ color: 'var(--color-primary)' }}>Get the app</Link>
+          </p>
         </>
       }
     />

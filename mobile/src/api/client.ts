@@ -3,12 +3,15 @@ import { API_URL, REQUEST_TIMEOUT_MS } from '@/config/env';
 export class ApiError extends Error {
   status: number;
   isNetworkError: boolean;
+  /** A short machine-readable reason some errors carry, such as email_not_verified. */
+  code?: string;
 
-  constructor(message: string, status: number, isNetworkError = false) {
+  constructor(message: string, status: number, isNetworkError = false, code?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.isNetworkError = isNetworkError;
+    this.code = code;
   }
 }
 
@@ -105,8 +108,9 @@ export async function request<T>(
 
   if (!res.ok) {
     if (auth && (res.status === 401 || res.status === 403)) onUnauthorized?.();
-    const message = (data as { error?: string } | null)?.error || 'Something went wrong. Please try again.';
-    throw new ApiError(message, res.status);
+    const body = data as { error?: string; code?: string } | null;
+    const message = body?.error || 'Something went wrong. Please try again.';
+    throw new ApiError(message, res.status, false, body?.code);
   }
 
   return data as T;

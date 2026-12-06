@@ -25,7 +25,8 @@ export function RegisterScreen() {
     const found = validateRegister(values);
     setErrors(found);
     if (Object.keys(found).length === 0) {
-      void submit(() => signUp(values.email.trim(), values.password, values.firstName.trim(), values.lastName.trim()));
+      const email = values.email.trim();
+      void submit(() => signUp(email, values.password, values.firstName.trim(), values.lastName.trim()).then(() => undefined), { email, password: values.password });
     }
   }
 

@@ -15,7 +15,7 @@ export function useAuthRedirect() {
   const first = (useSegments() as string[])[0];
   const router = useRouter();
 
-  const inAuthGroup = first === 'login' || first === 'register' || first === 'doctor-login';
+  const inAuthGroup = first === 'login' || first === 'register' || first === 'verify' || first === 'doctor-login';
   const inDoctor = first === 'doctor';
 
   useEffect(() => {
