@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { errorMessage } from '../../api/client';
+import { Link, useNavigate } from 'react-router-dom';
+import { ApiError, errorMessage } from '../../api/client';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../hooks/useAuth';
@@ -10,6 +10,7 @@ type FieldErrors = { email?: string; password?: string };
 
 export function LoginPage() {
   const { signIn } = useAuth();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -32,6 +33,11 @@ export function LoginPage() {
     try {
       await signIn(email.trim(), password);
     } catch (err) {
+      // Registered but never entered the code: the server has just sent a new one.
+      if (err instanceof ApiError && err.code === 'email_not_verified') {
+        navigate('/verify', { state: { email: email.trim(), password, emailSent: true } });
+        return;
+      }
       setFormError(errorMessage(err));
     } finally {
       setLoading(false);

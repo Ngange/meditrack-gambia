@@ -5,6 +5,7 @@ const env = require('../config/env');
 const AppError = require('../utils/AppError');
 const deviceService = require('./deviceService');
 const { cleanIp } = require('./auditService');
+const verification = require('./emailVerificationService');
 
 function signToken(user) {
   return jwt.sign({ userId: user.user_id, role: user.role, ...(user.must_change_password ? { mcp: true } : {}) }, env.jwtSecret, {
@@ -12,9 +13,21 @@ function signToken(user) {
   });
 }
 
+// Someone who mistyped their email, or never entered the code, can register again with the same address:
+// the old unverified account is replaced. A verified account is never touched.
+const dropUnverified = (client, email) => client.query('DELETE FROM users WHERE email = $1 AND email_verified_at IS NULL', [email]);
+
+// What registration answers while the emailed code is still to be entered (no login token yet).
+async function awaitingCode(user) {
+  const emailSent = await verification.issue(user.user_id, user.email);
+  return { verificationRequired: true, email: user.email, emailSent };
+}
+
 // Creates the account and its empty patient profile in one transaction.
 async function registerPatient({ device, ...account }) {
   const created = await createPatientAccount(account);
+  // With email verification on, nothing is issued yet: the person must enter the emailed code, then log in.
+  if (created.verificationRequired) return created;
   // After the registration's own connection is released, so two are never held at once.
   const issued = device ? await deviceService.issue(created.patient_id, device) : null;
   return issued ? { ...created, device: issued } : created;
@@ -26,10 +39,11 @@ async function createPatientAccount({ email, password, firstName, lastName }) {
     await client.query('BEGIN');
 
     const passwordHash = await argon2.hash(password);
+    await dropUnverified(client, email);
 
     const userResult = await client.query(
-      "INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'patient') RETURNING user_id, email, role",
-      [email, passwordHash],
+      "INSERT INTO users (email, password_hash, role, email_verified_at) VALUES ($1, $2, 'patient', $3) RETURNING user_id, email, role",
+      [email, passwordHash, env.emailVerification ? null : new Date()],
     );
     const user = userResult.rows[0];
 
@@ -40,6 +54,7 @@ async function createPatientAccount({ email, password, firstName, lastName }) {
 
     await client.query('COMMIT');
 
+    if (env.emailVerification) return awaitingCode(user);
     return {
       token: signToken(user),
       user: { userId: user.user_id, email: user.email, role: user.role },
@@ -62,9 +77,10 @@ async function registerProvider({ email, password, firstName, lastName, licenceN
   try {
     await client.query('BEGIN');
     const passwordHash = await argon2.hash(password);
+    await dropUnverified(client, email);
     const userResult = await client.query(
-      "INSERT INTO users (email, password_hash, role) VALUES ($1, $2, 'provider') RETURNING user_id, email, role",
-      [email, passwordHash],
+      "INSERT INTO users (email, password_hash, role, email_verified_at) VALUES ($1, $2, 'provider', $3) RETURNING user_id, email, role",
+      [email, passwordHash, env.emailVerification ? null : new Date()],
     );
     const user = userResult.rows[0];
     const profile = await client.query(
@@ -73,6 +89,7 @@ async function registerProvider({ email, password, firstName, lastName, licenceN
       [user.user_id, firstName, lastName, licenceNumber, facilityName, specialty],
     );
     await client.query('COMMIT');
+    if (env.emailVerification) return awaitingCode(user);
     return {
       token: signToken(user),
       user: { userId: user.user_id, email: user.email, role: user.role },
@@ -108,7 +125,7 @@ async function recordLogin({ userId = null, email, success, reason }, meta = {},
 
 async function login({ email, password, device }, meta = {}) {
   const result = await pool.query(
-    'SELECT user_id, email, password_hash, role, status, must_change_password FROM users WHERE email = $1',
+    'SELECT user_id, email, password_hash, role, status, must_change_password, email_verified_at FROM users WHERE email = $1',
     [email],
   );
   const invalid = new AppError(401, 'Invalid email or password.');
@@ -127,6 +144,12 @@ async function login({ email, password, device }, meta = {}) {
   if (user.status !== 'active') {
     await recordLogin({ userId: user.user_id, email, success: false, reason: 'suspended' }, meta, device);
     throw new AppError(403, 'This account has been suspended. Contact support.');
+  }
+  if (!user.email_verified_at) {
+    await recordLogin({ userId: user.user_id, email, success: false, reason: 'unverified' }, meta, device);
+    // A fresh code goes out if none was sent in the last minute, so the person is not stuck.
+    const sent = await verification.issue(user.user_id, user.email).catch(() => false);
+    throw new AppError(403, `Verify your email first.${sent ? ` We sent a code to ${user.email}.` : ''}`, 'email_not_verified');
   }
   await recordLogin({ userId: user.user_id, email, success: true, reason: 'ok' }, meta, device);
 

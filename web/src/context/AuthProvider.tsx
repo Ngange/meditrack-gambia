@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { jwtDecode } from 'jwt-decode';
 import { changePassword, login, register, registerProvider } from '../api/auth';
 import { setUnauthorizedHandler } from '../api/client';
-import type { AuthUser, Role } from '../types/auth';
+import type { AuthUser, LoginResponse, Role, VerificationPending } from '../types/auth';
 import { clearToken, getToken, saveToken } from '../utils/token-storage';
 import { AuthContext, type AuthContextValue } from './auth-context';
 
@@ -23,6 +23,8 @@ function readUserFromToken(): AuthUser | null {
     return null;
   }
 }
+
+const isPending = (r: LoginResponse | VerificationPending): r is VerificationPending => 'verificationRequired' in r;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(readUserFromToken);
@@ -54,13 +56,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       async signUp(email, password, firstName, lastName) {
         const result = await register(email, password, firstName, lastName);
+        if (isPending(result)) return result;
         saveToken(result.token);
         setUser(result.user);
+        return null;
       },
       async signUpProvider(input) {
         const result = await registerProvider(input);
+        if (isPending(result)) return result;
         saveToken(result.token);
         setUser(result.user);
+        return null;
       },
     }),
     [user, signOut],

@@ -9,11 +9,14 @@ if (!API_URL) {
 // An error from the API (or from reaching it). status is 0 when the server could not be reached.
 export class ApiError extends Error {
   status: number;
+  /** A short machine-readable reason some errors carry, such as email_not_verified. */
+  code?: string;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -75,8 +78,9 @@ export async function request<T>(path: string, { method = 'GET', body, auth = tr
 
   if (!res.ok) {
     if (auth && (res.status === 401 || res.status === 403)) onUnauthorized?.();
-    const message = (data as { error?: string } | null)?.error || 'Something went wrong. Please try again.';
-    throw new ApiError(message, res.status);
+    const body = data as { error?: string; code?: string } | null;
+    const message = body?.error || 'Something went wrong. Please try again.';
+    throw new ApiError(message, res.status, body?.code);
   }
 
   return data as T;

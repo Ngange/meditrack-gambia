@@ -224,6 +224,7 @@ async function deleteUser(adminUserId, userId, { email, note }) {
 
   const client = await pool.connect();
   let fileKeys = [];
+  let filesGone = false;
   try {
     await client.query('BEGIN');
     if (target.role === 'patient') {
@@ -249,6 +250,7 @@ async function deleteUser(adminUserId, userId, { email, note }) {
     // The person's email leaves the older log lines. Only the deletion line below keeps it.
     await client.query("UPDATE login_events SET email = '(deleted account)' WHERE user_id = $1", [userId]);
     await client.query("UPDATE admin_user_actions SET target_email = '(deleted account)' WHERE target_user_id = $1", [userId]);
+    filesGone = await storage.removeInTransaction(client, fileKeys);
     await client.query('DELETE FROM users WHERE user_id = $1', [userId]);
     await client.query(
       'INSERT INTO admin_user_actions (admin_user_id, target_user_id, target_email, action, note) VALUES ($1, NULL, $2, $3, $4)',
@@ -262,7 +264,7 @@ async function deleteUser(adminUserId, userId, { email, note }) {
     client.release();
   }
   // The database is final; leftover files that cannot be removed are logged, not shown.
-  for (const key of fileKeys) await storage.remove(key).catch((e) => console.error('Could not remove stored file:', e.message));
+  for (const key of filesGone ? [] : fileKeys) await storage.remove(key).catch((e) => console.error('Could not remove stored file:', e.message));
   return { deleted: true, documents_removed: fileKeys.length };
 }
 
@@ -292,7 +294,7 @@ const FEED = `
          l.email AS actor_email, COALESCE(pp.first_name || ' ' || pp.last_name, pr.first_name || ' ' || pr.last_name) AS actor_name,
          u.role AS actor_role, NULL::text AS patient_name, NULL::text AS patient_code, NULL::text AS record_type,
          host(l.ip_address) AS ip,
-         CASE l.reason WHEN 'ok' THEN NULL WHEN 'bad_password' THEN 'Wrong password' WHEN 'unknown_email' THEN 'No account with this email' ELSE 'Account is suspended' END
+         CASE l.reason WHEN 'ok' THEN NULL WHEN 'bad_password' THEN 'Wrong password' WHEN 'unknown_email' THEN 'No account with this email' WHEN 'unverified' THEN 'Email not verified yet' ELSE 'Account is suspended' END
            || CASE WHEN l.source = 'app' THEN '' ELSE '' END AS detail,
          l.source AS source, l.user_id AS actor_id, NULL::uuid AS patient_user_id
     FROM login_events l

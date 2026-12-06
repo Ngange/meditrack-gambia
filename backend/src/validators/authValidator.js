@@ -42,4 +42,18 @@ function validateChangePassword(body) {
   return { value: { currentPassword, newPassword } };
 }
 
-module.exports = { validateRegister, validateLogin, validateDeviceRefresh, validateChangePassword };
+function validateVerify(body) {
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const code = typeof body.code === 'string' ? body.code.replace(/\s/g, '') : '';
+  if (!email) return { error: 'Email is required.' };
+  if (!/^\d{6}$/.test(code)) return { error: 'The code is 6 digits.' };
+  return { value: { email, code } };
+}
+
+function validateResend(body) {
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  if (!email) return { error: 'Email is required.' };
+  return { value: { email } };
+}
+
+module.exports = { validateRegister, validateLogin, validateDeviceRefresh, validateChangePassword, validateVerify, validateResend };

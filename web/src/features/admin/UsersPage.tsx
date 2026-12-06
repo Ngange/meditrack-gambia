@@ -12,7 +12,7 @@ import { formatDate } from '../../utils/dates';
 const day = (iso: string | null) => (iso ? formatDate(iso.slice(0, 10)) : 'never');
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString() : 'never');
 const nameOf = (u: AdminUser) => (u.first_name ? `${u.role === 'provider' ? 'Dr ' : ''}${u.first_name} ${u.last_name}` : u.email);
-const REASON: Record<string, string> = { ok: 'Signed in', bad_password: 'Wrong password', unknown_email: 'Unknown email', suspended: 'Suspended account' };
+const REASON: Record<string, string> = { ok: 'Signed in', bad_password: 'Wrong password', unknown_email: 'Unknown email', suspended: 'Suspended account', unverified: 'Email not verified' };
 const ACTION: Record<string, string> = { suspend: 'Suspended', reactivate: 'Reactivated', revoke_devices: 'Signed out all phones' };
 
 function Detail({ id, onChanged, onClose }: { id: string; onChanged: () => void; onClose: () => void }) {

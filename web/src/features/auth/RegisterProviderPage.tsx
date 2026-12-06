@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -13,6 +13,7 @@ const EMPTY: Fields = { firstName: '', lastName: '', licenceNumber: '', facility
 
 export function RegisterProviderPage() {
   const { signUpProvider } = useAuth();
+  const navigate = useNavigate();
   const [f, setF] = useState<Fields>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState('');
@@ -38,7 +39,7 @@ export function RegisterProviderPage() {
     if (!validate()) return;
     setLoading(true);
     try {
-      await signUpProvider({
+      const pending = await signUpProvider({
         email: f.email.trim(),
         password: f.password,
         firstName: f.firstName.trim(),
@@ -47,6 +48,7 @@ export function RegisterProviderPage() {
         facilityName: f.facilityName.trim(),
         specialty: f.specialty.trim() || undefined,
       });
+      if (pending) navigate('/verify', { state: { email: pending.email, password: f.password, emailSent: pending.emailSent } });
     } catch (err) {
       setFormError(errorMessage(err));
     } finally {

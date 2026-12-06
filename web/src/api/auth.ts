@@ -1,4 +1,4 @@
-import type { LoginResponse } from '../types/auth';
+import type { LoginResponse, VerificationPending } from '../types/auth';
 import { request } from './client';
 
 export function login(email: string, password: string) {
@@ -16,11 +16,11 @@ export type ProviderRegistration = {
 };
 
 export function registerProvider(input: ProviderRegistration) {
-  return request<LoginResponse>('/auth/register-provider', { method: 'POST', body: input, auth: false });
+  return request<LoginResponse | VerificationPending>('/auth/register-provider', { method: 'POST', body: input, auth: false });
 }
 
 export function register(email: string, password: string, firstName: string, lastName: string) {
-  return request<LoginResponse>('/auth/register', {
+  return request<LoginResponse | VerificationPending>('/auth/register', {
     method: 'POST',
     body: { email, password, firstName, lastName },
     auth: false,
@@ -30,4 +30,12 @@ export function register(email: string, password: string, firstName: string, las
 /** Choose a new password. Returns a fresh login token. */
 export function changePassword(currentPassword: string, newPassword: string) {
   return request<{ token: string }>('/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } });
+}
+
+export function verifyEmail(email: string, code: string) {
+  return request<{ verified: boolean }>('/auth/verify-email', { method: 'POST', body: { email, code }, auth: false });
+}
+
+export function resendCode(email: string) {
+  return request<{ sent: boolean }>('/auth/resend-code', { method: 'POST', body: { email }, auth: false });
 }

@@ -8,7 +8,8 @@ const errorHandler = require('./middleware/errorHandler');
 const app = express();
 
 app.set('trust proxy', env.trustProxy);
-app.use(cors());
+// In production only the web app's own address may call the API from a browser. The phone app sends no Origin.
+app.use(cors(env.corsOrigins.length ? { origin: env.corsOrigins } : undefined));
 // Sync requests carry a batch of changes, so they may be larger than the default 100 KB.
 app.use('/sync', express.json({ limit: '1mb' }));
 app.use(express.json());

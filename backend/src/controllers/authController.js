@@ -27,4 +27,12 @@ const changePassword = asyncHandler('Could not change the password.', async (req
   res.json(await authService.changePassword(req.user.userId, req.valid));
 });
 
-module.exports = { changePassword, register, registerProvider, login, deviceRefresh };
+const verifyEmail = asyncHandler('Could not check the code.', async (req, res) => {
+  res.json(await require('../services/emailVerificationService').verify(req.valid.email, req.valid.code));
+});
+
+const resendCode = asyncHandler('Could not send the code.', async (req, res) => {
+  res.json(await require('../services/emailVerificationService').resend(req.valid.email));
+});
+
+module.exports = { verifyEmail, resendCode, changePassword, register, registerProvider, login, deviceRefresh };

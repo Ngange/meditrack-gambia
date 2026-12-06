@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { errorMessage } from '../../api/client';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -10,6 +10,7 @@ type FieldErrors = { firstName?: string; lastName?: string; email?: string; pass
 
 export function RegisterPage() {
   const { signUp } = useAuth();
+  const navigate = useNavigate();
 
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
@@ -39,7 +40,8 @@ export function RegisterPage() {
     if (!validate()) return;
     setLoading(true);
     try {
-      await signUp(email.trim(), password, firstName.trim(), lastName.trim());
+      const pending = await signUp(email.trim(), password, firstName.trim(), lastName.trim());
+      if (pending) navigate('/verify', { state: { email: pending.email, password, emailSent: pending.emailSent } });
     } catch (err) {
       setFormError(errorMessage(err));
     } finally {

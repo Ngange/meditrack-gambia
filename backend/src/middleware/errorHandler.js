@@ -8,7 +8,7 @@ function errorHandler(err, req, res, next) {
 
   // An error we raised on purpose: not found, duplicate, bad input, ...
   if (err instanceof AppError) {
-    return res.status(err.status).json({ error: err.message });
+    return res.status(err.status).json({ error: err.message, ...(err.code ? { code: err.code } : {}) });
   }
 
   // multer: an upload that is too big, or sent under the wrong field name.
