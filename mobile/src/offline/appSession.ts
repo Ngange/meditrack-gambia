@@ -3,6 +3,7 @@ import * as Device from 'expo-device';
 import * as SecureStore from 'expo-secure-store';
 
 import { ApiError, deviceRefresh, login, register, setOnlineBlocked, setTokenProvider } from '@/api';
+import { VerificationRequired } from '@/features/auth/pending';
 import { API_URL } from '@/config/env';
 
 import { setActiveStore } from './active';
@@ -21,7 +22,12 @@ const secure: SecureKV = {
 
 const api: AuthApi = {
   login: (email, password, device) => login(email, password, device) as Promise<AuthResult>,
-  register: (email, password, first, last, device) => register(email, password, first, last, device) as Promise<AuthResult>,
+  register: async (email, password, first, last, device) => {
+    const result = await register(email, password, first, last, device);
+    // The server wants the emailed code first: no login yet. The register screen takes the person to the code screen.
+    if ('verificationRequired' in result) throw new VerificationRequired(result.email, result.emailSent);
+    return result as AuthResult;
+  },
   deviceRefresh: (key) => deviceRefresh(key) as Promise<AuthResult>,
 };
 

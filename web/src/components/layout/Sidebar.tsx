@@ -31,6 +31,7 @@ export function Sidebar({ open, onNavigate, onSignOut }: SidebarProps) {
       </nav>
       <div className="sb-foot">
         <ThemeToggle className="sb-link sb-theme" />
+        <NavLink to="/app" onClick={onNavigate} className="sb-link"><span>Get the Android app</span></NavLink>
         <button type="button" className="sb-link sb-signout" onClick={onSignOut}>
           <IconLogout />
           <span>Sign out</span>

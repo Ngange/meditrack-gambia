@@ -3,6 +3,7 @@ import { AppShell } from '../components/layout/AppShell';
 import { AllergiesPage } from '../features/allergies/AllergiesPage';
 import { AccountPage, ForcedChangePasswordPage } from '../features/admin/ChangePasswordPage';
 import { AdminsPage } from '../features/admin/AdminsPage';
+import { DownloadAppPage } from '../features/download/DownloadAppPage';
 import { VerifyEmailPage } from '../features/auth/VerifyEmailPage';
 import { ActivityPage } from '../features/admin/ActivityPage';
 import { AdminShell } from '../features/admin/AdminShell';
@@ -38,6 +39,8 @@ export function AppRoutes() {
       <Route path="/verify" element={user ? <Navigate to="/" replace /> : <VerifyEmailPage />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <RegisterPage />} />
       <Route path="/register/doctor" element={user ? <Navigate to="/" replace /> : <RegisterProviderPage />} />
+
+      <Route path="/app" element={<DownloadAppPage />} />
 
       {/* What a doctor sees from a link: public, no login, outside the shell. */}
       <Route path="/s/:token" element={<SharedViewPage />} />

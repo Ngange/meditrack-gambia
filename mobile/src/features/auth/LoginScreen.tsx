@@ -27,7 +27,10 @@ export function LoginScreen() {
   function handleLogin() {
     const found = validateLogin(values);
     setErrors(found);
-    if (Object.keys(found).length === 0) void submit(() => signIn(values.email.trim(), values.password));
+    if (Object.keys(found).length === 0) {
+      const email = values.email.trim();
+      void submit(() => signIn(email, values.password).then(() => undefined), { email, password: values.password });
+    }
   }
 
   return (

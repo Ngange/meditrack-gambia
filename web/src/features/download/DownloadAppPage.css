@@ -1,0 +1,39 @@
+.download-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--color-background);
+}
+.download-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 36px 32px;
+  border-radius: 20px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+  text-align: center;
+}
+.download-logo { width: 120px; height: 120px; object-fit: contain; border-radius: 16px; background: #fff; }
+.download-card h1 { font-size: 24px; margin: 16px 0 8px; }
+.download-lead { color: var(--color-text-secondary); line-height: 1.5; margin: 0 0 24px; }
+.download-button {
+  display: inline-block;
+  padding: 14px 32px;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+.download-button:hover { opacity: 0.9; }
+.download-note { margin: 10px 0 28px; font-size: 13px; color: var(--color-text-secondary); }
+.download-card h2 { font-size: 16px; text-align: left; margin: 0 0 8px; }
+.download-steps { text-align: left; margin: 0 0 20px; padding-left: 20px; line-height: 1.55; font-size: 14px; }
+.download-steps li { margin-bottom: 6px; }
+.download-safety { text-align: left; font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; margin: 0 0 16px; }
+.download-back { margin: 0; font-size: 14px; }
+.download-back a { color: var(--color-primary); }
