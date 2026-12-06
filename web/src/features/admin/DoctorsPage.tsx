@@ -40,7 +40,7 @@ function DoctorCard({ p, act, onChanged }: { p: AdminProvider; act?: DoctorActiv
   }
 
   return (
-    <li className="a-card ad-doc">
+    <li className="a-card adm-doc">
       <div className="a-item-top">
         <h2>
           Dr {p.first_name} {p.last_name}
@@ -64,7 +64,7 @@ function DoctorCard({ p, act, onChanged }: { p: AdminProvider; act?: DoctorActiv
         <dd>{day(p.created_at)}</dd>
       </dl>
       {act && p.verification_status === 'verified' && (
-        <p className="a-meta ad-act">
+        <p className="a-meta adm-act">
           {act.sessions} session{act.sessions === 1 ? '' : 's'} · {act.patients} patient{act.patients === 1 ? '' : 's'} · {act.records_added} record
           {act.records_added === 1 ? '' : 's'} added · {act.prints} print{act.prints === 1 ? '' : 's'} ·{' '}
           {act.last_session ? `last active ${day(act.last_session)}` : 'never opened a patient'}
@@ -78,7 +78,7 @@ function DoctorCard({ p, act, onChanged }: { p: AdminProvider; act?: DoctorActiv
       )}
 
       {panel === null && (
-        <div className="ad-actions">
+        <div className="adm-actions">
           {p.verification_status !== 'verified' && (
             <button type="button" className="a-btn a-btn-sm a-btn-primary" onClick={() => setPanel('approve')}>
               Verify
@@ -93,11 +93,11 @@ function DoctorCard({ p, act, onChanged }: { p: AdminProvider; act?: DoctorActiv
       )}
 
       {panel === 'approve' && (
-        <div className="ad-reason">
+        <div className="adm-reason">
           <p>
             Verify Dr {p.last_name}? They will be able to open patient records once a patient shares access.
           </p>
-          <div className="ad-actions">
+          <div className="adm-actions">
             <button type="button" className="a-btn a-btn-sm a-btn-primary" disabled={busy} onClick={() => decide('verified')}>
               {busy ? 'Saving…' : 'Yes, verify'}
             </button>
@@ -109,10 +109,10 @@ function DoctorCard({ p, act, onChanged }: { p: AdminProvider; act?: DoctorActiv
       )}
 
       {panel === 'reject' && (
-        <div className="ad-reason">
+        <div className="adm-reason">
           <label htmlFor={`why-${p.provider_id}`}>Reason (the doctor will see this)</label>
           <textarea id={`why-${p.provider_id}`} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
-          <div className="ad-actions">
+          <div className="adm-actions">
             <button type="button" className="a-btn a-btn-sm a-btn-danger" disabled={busy} onClick={() => decide('rejected')}>
               {busy ? 'Saving…' : 'Reject doctor'}
             </button>
@@ -134,9 +134,9 @@ function DoctorCard({ p, act, onChanged }: { p: AdminProvider; act?: DoctorActiv
 function History({ rows }: { rows: AdminDecision[] }) {
   if (rows.length === 0) return <p className="a-meta">No decisions have been made yet.</p>;
   return (
-    <ul className="ad-list">
+    <ul className="adm-list">
       {rows.map((d) => (
-        <li key={d.audit_id} className="a-card ad-log">
+        <li key={d.audit_id} className="a-card adm-log">
           <strong>
             Dr {d.first_name} {d.last_name} <span className="a-meta">({d.licence_number})</span>
           </strong>
@@ -182,14 +182,14 @@ export function DoctorsPage() {
   ];
 
   return (
-    <div className="ad-page">
+    <div className="adm-page">
       <h2>Doctors</h2>
       <p className="a-meta">
         Check each doctor&apos;s licence number before verifying. Activity figures are counts only: you cannot see any patient&apos;s health records.
       </p>
-      <div className="ad-tabs" role="tablist">
+      <div className="adm-tabs" role="tablist">
         {tabs.map((x) => (
-          <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} className={`ad-tab${tab === x.key ? ' is-on' : ''}`} onClick={() => setTab(x.key)}>
+          <button key={x.key} type="button" role="tab" aria-selected={tab === x.key} className={`adm-tab${tab === x.key ? ' is-on' : ''}`} onClick={() => setTab(x.key)}>
             {x.label}
           </button>
         ))}
@@ -210,7 +210,7 @@ export function DoctorsPage() {
       ) : shown.length === 0 ? (
         <p className="a-meta">{tab === 'pending' ? 'No doctors are waiting for a decision.' : 'No doctors here.'}</p>
       ) : (
-        <ul className="ad-list">
+        <ul className="adm-list">
           {shown.map((p) => (
             <DoctorCard key={`${p.provider_id}-${p.verified_at}`} p={p} act={actOf(p.provider_id)} onChanged={refresh} />
           ))}

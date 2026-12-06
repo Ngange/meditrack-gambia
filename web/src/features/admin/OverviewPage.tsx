@@ -11,16 +11,16 @@ const fetchOverview = () => adminApi.overview();
 function Stat({ label, value, to, warn }: { label: string; value: number; to?: string; warn?: boolean }) {
   const inner = (
     <>
-      <span className={`ad-num${warn && value > 0 ? ' is-warn' : ''}`}>{value}</span>
+      <span className={`adm-num${warn && value > 0 ? ' is-warn' : ''}`}>{value}</span>
       <span className="a-meta">{label}</span>
     </>
   );
   return to ? (
-    <Link to={to} className="a-card ad-stat">
+    <Link to={to} className="a-card adm-stat">
       {inner}
     </Link>
   ) : (
-    <div className="a-card ad-stat">{inner}</div>
+    <div className="a-card adm-stat">{inner}</div>
   );
 }
 
@@ -34,11 +34,11 @@ export function OverviewPage() {
   const days = series.map((d) => d.day);
 
   return (
-    <div className="ad-page ad-wide">
+    <div className="adm-page adm-wide">
       <h2>Overview</h2>
       <p className="a-meta">Counts only. You never see anyone&apos;s health records from here.</p>
 
-      <div className="ad-stats">
+      <div className="adm-stats">
         <Stat label="Patients" value={users.patients} to="/users" />
         <Stat label="Doctors" value={users.doctors} to="/doctors" />
         <Stat label="Doctors awaiting verification" value={doctors.pending} to="/doctors" warn />

@@ -36,15 +36,15 @@ export function AdminShell() {
             </button>
           </div>
         </header>
-        <div className="ad-frame">
-          <nav className="ad-nav" aria-label="Administration">
+        <div className="adm-frame">
+          <nav className="adm-nav" aria-label="Administration">
             {LINKS.map((l) => (
-              <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `ad-link${isActive ? ' is-on' : ''}`}>
+              <NavLink key={l.to} to={l.to} end={l.end} className={({ isActive }) => `adm-link${isActive ? ' is-on' : ''}`}>
                 {l.label}
               </NavLink>
             ))}
           </nav>
-          <main className="shell-main ad-main">
+          <main className="shell-main adm-main">
             <Outlet />
           </main>
         </div>

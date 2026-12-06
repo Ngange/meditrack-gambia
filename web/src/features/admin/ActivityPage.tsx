@@ -96,11 +96,11 @@ export function ActivityPage() {
   }
 
   return (
-    <div className="ad-page ad-wide">
+    <div className="adm-page adm-wide">
       <h2>Activity</h2>
       <p className="a-meta">Who did what, when and from where, with the patient&apos;s name and code. You never see what a record says.</p>
 
-      <div className="ad-filters">
+      <div className="adm-filters">
         <input type="search" aria-label="Search activity" placeholder="Name, email, patient code or IP…" value={f.q ?? ''} onChange={(e) => set({ q: e.target.value })} />
         <select aria-label="Type" value={f.category ?? 'all'} onChange={(e) => set({ category: e.target.value })}>
           {CATS.map(([v, l]) => (
@@ -114,10 +114,10 @@ export function ActivityPage() {
           <option value="ok">Succeeded</option>
           <option value="failed">Failed</option>
         </select>
-        <label className="ad-date">
+        <label className="adm-date">
           From <input type="date" value={f.from ?? ''} onChange={(e) => set({ from: e.target.value })} />
         </label>
-        <label className="ad-date">
+        <label className="adm-date">
           To <input type="date" value={f.to ?? ''} onChange={(e) => set({ to: e.target.value })} />
         </label>
         <button type="button" className="a-btn" disabled={exporting} onClick={exportCsv}>
@@ -127,7 +127,7 @@ export function ActivityPage() {
       {f.user && (
         <p className="a-note">
           Showing one person&apos;s activity.{' '}
-          <button type="button" className="ad-linkbtn" onClick={() => setParams({})}>
+          <button type="button" className="adm-linkbtn" onClick={() => setParams({})}>
             Show everyone
           </button>
         </p>
@@ -140,9 +140,9 @@ export function ActivityPage() {
       ) : rows.length === 0 ? (
         <p className="a-meta">Nothing matches these filters.</p>
       ) : (
-        <ul className="ad-list">
+        <ul className="adm-list">
           {rows.map((e, i) => (
-            <li key={`${e.at}-${i}`} className="a-card ad-event">
+            <li key={`${e.at}-${i}`} className="a-card adm-event">
               <div className="a-item-top">
                 <strong>
                   {who(e)} · {e.action}

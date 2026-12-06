@@ -35,7 +35,7 @@ function Form({ forced }: { forced: boolean }) {
   }
 
   return (
-    <form className="a-card ad-form" onSubmit={submit}>
+    <form className="a-card adm-form" onSubmit={submit}>
       <h2>{forced ? 'Choose your own password' : 'Change password'}</h2>
       {forced && <p className="a-meta">You signed in with a temporary password. Choose a new one to continue.</p>}
       <label htmlFor="pw-cur">{forced ? 'Temporary password' : 'Current password'}</label>
@@ -50,7 +50,7 @@ function Form({ forced }: { forced: boolean }) {
         </p>
       )}
       {done && <p className="a-note">Password changed.</p>}
-      <div className="ad-actions">
+      <div className="adm-actions">
         <button type="submit" className="a-btn a-btn-primary" disabled={busy}>
           {busy ? 'Saving…' : 'Save new password'}
         </button>
@@ -62,7 +62,7 @@ function Form({ forced }: { forced: boolean }) {
 /** Inside the admin menu, for changing your own password whenever you like. */
 export function AccountPage() {
   return (
-    <div className="ad-page">
+    <div className="adm-page">
       <Form forced={false} />
     </div>
   );
@@ -90,7 +90,7 @@ export function ForcedChangePasswordPage() {
           </div>
         </header>
         <main className="shell-main">
-          <div className="ad-page">
+          <div className="adm-page">
             <Form forced />
           </div>
         </main>
