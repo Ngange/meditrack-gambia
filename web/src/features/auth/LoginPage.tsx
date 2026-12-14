@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError, errorMessage } from '../../api/client';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -11,6 +11,7 @@ type FieldErrors = { email?: string; password?: string };
 export function LoginPage() {
   const { signIn } = useAuth();
   const navigate = useNavigate();
+  const notice = (useLocation().state as { notice?: string } | null)?.notice;
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -58,9 +59,14 @@ export function LoginPage() {
           <Input label="Password" type="password" autoComplete="current-password" value={password}
             onChange={(e) => setPassword(e.target.value)} error={fieldErrors.password} />
 
+          {notice && !formError && <p style={{ color: 'var(--color-success, #1a7f4b)', fontSize: 14 }}>✓ {notice}</p>}
           {formError && <p style={{ color: 'var(--color-error)', fontSize: 14 }}>⚠ {formError}</p>}
 
           <Button type="submit" loading={loading}>Log in</Button>
+
+          <p style={{ textAlign: 'center', marginTop: 12 }}>
+            <Link to="/forgot" style={{ color: 'var(--color-primary)' }}>Forgot password?</Link>
+          </p>
 
           <p style={{ textAlign: 'center', marginTop: 16, color: 'var(--color-text-secondary)' }}>
             Don't have an account? <Link to="/register" style={{ color: 'var(--color-primary)' }}>Register</Link>

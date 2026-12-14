@@ -56,4 +56,21 @@ function validateResend(body) {
   return { value: { email } };
 }
 
-module.exports = { validateRegister, validateLogin, validateDeviceRefresh, validateChangePassword, validateVerify, validateResend };
+function validateForgot(body) {
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  if (!email) return { error: 'Email is required.' };
+  return { value: { email } };
+}
+
+function validateReset(body) {
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
+  const code = typeof body.code === 'string' ? body.code.replace(/\s/g, '') : '';
+  const newPassword = body.newPassword;
+  if (!email) return { error: 'Email is required.' };
+  if (!/^\d{6}$/.test(code)) return { error: 'The code is 6 digits.' };
+  if (typeof newPassword !== 'string' || newPassword.length < 8) return { error: 'The new password must be at least 8 characters.' };
+  if (newPassword.length > 200) return { error: 'The new password is too long.' };
+  return { value: { email, code, newPassword } };
+}
+
+module.exports = { validateForgot, validateReset, validateRegister, validateLogin, validateDeviceRefresh, validateChangePassword, validateVerify, validateResend };

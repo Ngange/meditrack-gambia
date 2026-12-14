@@ -7,6 +7,8 @@ const {
   validateChangePassword,
   validateVerify,
   validateResend,
+  validateForgot,
+  validateReset,
 } = require('../validators/authValidator');
 const { requireAuth } = require('../middleware/auth');
 const rateLimit = require('../middleware/rateLimit');
@@ -23,6 +25,8 @@ router.post('/register', registerLimit, validate(validateRegister), authControll
 router.post('/register-provider', registerLimit, validate(validateRegisterProvider), authController.registerProvider);
 router.post('/verify-email', rateLimit({ windowMs: 15 * 60 * 1000, max: 20, onlyFailures: true }), validate(validateVerify), authController.verifyEmail);
 router.post('/resend-code', rateLimit({ windowMs: 15 * 60 * 1000, max: 10 }), validate(validateResend), authController.resendCode);
+router.post('/forgot-password', rateLimit({ windowMs: 15 * 60 * 1000, max: 10 }), validate(validateForgot), authController.forgotPassword);
+router.post('/reset-password', rateLimit({ windowMs: 15 * 60 * 1000, max: 20, onlyFailures: true }), validate(validateReset), authController.resetPassword);
 router.post('/login', validate(validateLogin), authController.login);
 
 router.post(

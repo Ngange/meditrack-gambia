@@ -1,4 +1,4 @@
-import { Link } from 'expo-router';
+import { Link, type Href } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
 
@@ -11,8 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useFormState } from '@/hooks/useFormState';
-
-import { SavedAccounts } from '@/features/sync/SavedAccounts';
 
 import { AuthFooter } from './AuthFooter';
 import { useAuthSubmit } from './useAuthSubmit';
@@ -27,10 +25,7 @@ export function LoginScreen() {
   function handleLogin() {
     const found = validateLogin(values);
     setErrors(found);
-    if (Object.keys(found).length === 0) {
-      const email = values.email.trim();
-      void submit(() => signIn(email, values.password).then(() => undefined), { email, password: values.password });
-    }
+    if (Object.keys(found).length === 0) void submit(() => signIn(values.email.trim(), values.password));
   }
 
   return (
@@ -60,18 +55,12 @@ export function LoginScreen() {
         />
         <FormError message={formError} />
         <Button title="Log in" onPress={handleLogin} loading={loading} />
-      </ThemedView>
-
-      <SavedAccounts />
-
-      <AuthFooter prompt="Don't have an account?" linkLabel="Register" href="/register" />
-
-      <ThemedView style={styles.doctor}>
-        <ThemedText themeColor="textSecondary">Are you a doctor?</ThemedText>
-        <Link href={'/doctor-login' as never}>
-          <ThemedText type="linkPrimary">Doctor log in</ThemedText>
+        <Link href={'/forgot' as Href} style={styles.forgot}>
+          <ThemedText type="linkPrimary">Forgot password?</ThemedText>
         </Link>
       </ThemedView>
+
+      <AuthFooter prompt="Don't have an account?" linkLabel="Register" href="/register" />
     </KeyboardScreen>
   );
 }
@@ -79,5 +68,5 @@ export function LoginScreen() {
 const styles = StyleSheet.create({
   heading: { gap: Spacing.one },
   form: { gap: Spacing.three },
-  doctor: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.one },
+  forgot: { alignSelf: 'center' },
 });

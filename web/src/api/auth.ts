@@ -39,3 +39,11 @@ export function verifyEmail(email: string, code: string) {
 export function resendCode(email: string) {
   return request<{ sent: boolean }>('/auth/resend-code', { method: 'POST', body: { email }, auth: false });
 }
+
+export function forgotPassword(email: string) {
+  return request<{ sent: boolean }>('/auth/forgot-password', { method: 'POST', body: { email }, auth: false });
+}
+
+export function resetPassword(email: string, code: string, newPassword: string) {
+  return request<{ reset: boolean }>('/auth/reset-password', { method: 'POST', body: { email, code, newPassword }, auth: false });
+}

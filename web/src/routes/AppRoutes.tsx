@@ -15,6 +15,7 @@ import { RegisterProviderPage } from '../features/auth/RegisterProviderPage';
 import { DoctorHomePage } from '../features/provider/DoctorHomePage';
 import { DoctorPatientPage } from '../features/provider/DoctorPatientPage';
 import { DoctorShell } from '../features/provider/DoctorShell';
+import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
 import { ConditionsPage } from '../features/conditions/ConditionsPage';
@@ -36,6 +37,7 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
+      <Route path="/forgot" element={user ? <Navigate to="/" replace /> : <ForgotPasswordPage />} />
       <Route path="/verify" element={user ? <Navigate to="/" replace /> : <VerifyEmailPage />} />
       <Route path="/register" element={user ? <Navigate to="/" replace /> : <RegisterPage />} />
       <Route path="/register/doctor" element={user ? <Navigate to="/" replace /> : <RegisterProviderPage />} />
