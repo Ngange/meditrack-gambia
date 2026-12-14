@@ -22,8 +22,10 @@
 .adm-link.is-on { background: var(--a-primary-soft); color: var(--a-primary); font-weight: 700; }
 @media (max-width: 760px) {
   .adm-frame { flex-direction: column; }
-  .adm-nav { width: auto; flex-direction: row; overflow-x: auto; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--a-border); }
-  .adm-link { white-space: nowrap; }
+  .adm-nav { width: auto; flex-direction: row; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--a-border); }
+  .adm-link { white-space: nowrap; padding: 6px 12px; font-size: 0.92rem; border: 1px solid var(--a-border); border-radius: 999px; }
+  .adm-link.is-on { border-color: transparent; }
+  .adm-stats { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
 
 /* Overview */

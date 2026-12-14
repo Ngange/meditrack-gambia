@@ -7,6 +7,6 @@
 }
 .field-box:focus-within { border-width: 2px; border-color: var(--color-primary); padding: 0 11px; }
 .field-error { border-color: var(--color-error); border-width: 2px; padding: 0 11px; }
-.field-input { flex: 1; border: none; outline: none; font-size: 16px; background: transparent; color: var(--color-text); }
+.field-input { flex: 1; min-width: 0; width: 100%; border: none; outline: none; font-size: 16px; background: transparent; color: var(--color-text); }
 .field-toggle { background: none; border: none; color: var(--color-primary); font-size: 13px; font-weight: 600; cursor: pointer; }
 .field-error-text { margin: 0; font-size: 13px; color: var(--color-error); }

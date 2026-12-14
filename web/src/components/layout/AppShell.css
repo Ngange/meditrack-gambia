@@ -97,5 +97,7 @@
   .shell-head { margin: 0 16px; padding: 16px 0; flex-wrap: wrap; gap: 12px; }
   .shell-title h1 { font-size: 1.35rem; }
   .shell-title p { display: none; }
+  .shell-logo { width: 44px; height: 44px; }
+  .shell-hi { margin-left: 0; width: 100%; white-space: normal; }
   .shell-main { padding: 20px 16px 40px; }
 }
