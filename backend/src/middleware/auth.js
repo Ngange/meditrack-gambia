@@ -22,11 +22,15 @@ async function requireAuth(req, res, next) {
 
   // A login token lasts days, so suspension has to be checked on every request, not only at login.
   try {
-    const { rows } = await pool.query('SELECT status FROM users WHERE user_id = $1', [decoded.userId]);
+    const { rows } = await pool.query('SELECT status, password_changed_at FROM users WHERE user_id = $1', [decoded.userId]);
     // No row means the account was deleted.
     if (!rows[0]) return res.status(401).json({ error: 'This account no longer exists.' });
     if (rows[0].status !== 'active') {
       return res.status(401).json({ error: 'This account has been suspended. Contact support.' });
+    }
+    // A password reset signs out every session that began before it.
+    if (rows[0].password_changed_at && decoded.iat < Math.floor(new Date(rows[0].password_changed_at).getTime() / 1000)) {
+      return res.status(401).json({ error: 'Your password was reset. Sign in again.' });
     }
   } catch (err) {
     return next(err);
