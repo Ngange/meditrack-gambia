@@ -20,3 +20,6 @@
 .dr-scan { margin: 8px 0 12px; max-width: 420px; }
 .dr-scan video { width: 100%; border-radius: 10px; background: #000; display: block; }
 .dr-photo { cursor: pointer; }
+
+/* Looks like a password box but is a plain text field, so browsers do not fill in the doctor's saved email and password. */
+.pin-mask { -webkit-text-security: disc; text-security: disc; }

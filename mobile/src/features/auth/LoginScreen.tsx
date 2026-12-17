@@ -12,6 +12,8 @@ import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useFormState } from '@/hooks/useFormState';
 
+import { SavedAccounts } from '@/features/sync/SavedAccounts';
+
 import { AuthFooter } from './AuthFooter';
 import { useAuthSubmit } from './useAuthSubmit';
 import { validateLogin, type LoginErrors } from './validation';
@@ -25,7 +27,10 @@ export function LoginScreen() {
   function handleLogin() {
     const found = validateLogin(values);
     setErrors(found);
-    if (Object.keys(found).length === 0) void submit(() => signIn(values.email.trim(), values.password));
+    if (Object.keys(found).length === 0) {
+      const email = values.email.trim();
+      void submit(() => signIn(email, values.password).then(() => undefined), { email, password: values.password });
+    }
   }
 
   return (
@@ -60,7 +65,16 @@ export function LoginScreen() {
         </Link>
       </ThemedView>
 
+      <SavedAccounts />
+
       <AuthFooter prompt="Don't have an account?" linkLabel="Register" href="/register" />
+
+      <ThemedView style={styles.doctor}>
+        <ThemedText themeColor="textSecondary">Are you a doctor?</ThemedText>
+        <Link href={'/doctor-login' as never}>
+          <ThemedText type="linkPrimary">Doctor log in</ThemedText>
+        </Link>
+      </ThemedView>
     </KeyboardScreen>
   );
 }
@@ -68,5 +82,6 @@ export function LoginScreen() {
 const styles = StyleSheet.create({
   heading: { gap: Spacing.one },
   form: { gap: Spacing.three },
+  doctor: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.one },
   forgot: { alignSelf: 'center' },
 });

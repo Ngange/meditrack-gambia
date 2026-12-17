@@ -16,7 +16,7 @@
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
       "package": "gm.meditrack.app",
-      "versionCode": 3
+      "versionCode": 5
     },
     "web": {
       "output": "static",

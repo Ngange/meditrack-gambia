@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { Linking, StyleSheet } from 'react-native';
 
 import { errorMessage } from '@/api';
 import { KeyboardScreen } from '@/components/layout/KeyboardScreen';
@@ -9,6 +9,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/form-error';
 import { Input } from '@/components/ui/input';
+import { WEB_URL } from '@/config/env';
 import { Spacing } from '@/constants/theme';
 import { useDoctor } from '@/context/DoctorContext';
 import { useFormState } from '@/hooks/useFormState';
@@ -47,6 +48,15 @@ export function DoctorLoginScreen() {
         <Button title="Log in" onPress={go} loading={loading} />
       </ThemedView>
       <ThemedView style={styles.row}>
+        <ThemedText themeColor="textSecondary">New doctor?</ThemedText>
+        <ThemedText type="linkPrimary" onPress={() => void Linking.openURL(`${WEB_URL}/register/doctor`)}>
+          Register on the website
+        </ThemedText>
+      </ThemedView>
+      <ThemedText themeColor="textSecondary" style={styles.note}>
+        After you register and confirm your email, an administrator must verify your account before you can open patient records.
+      </ThemedText>
+      <ThemedView style={styles.row}>
         <Link href="/login" replace>
           <ThemedText type="linkPrimary">Back to patient log in</ThemedText>
         </Link>
@@ -58,5 +68,6 @@ export function DoctorLoginScreen() {
 const styles = StyleSheet.create({
   gap: { gap: Spacing.one },
   form: { gap: Spacing.three },
-  row: { flexDirection: 'row', justifyContent: 'center' },
+  row: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.one },
+  note: { textAlign: 'center' },
 });
