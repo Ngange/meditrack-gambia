@@ -35,11 +35,11 @@ export function OpenPatientCard() {
         <div className="a-row">
           <label className="a-field">
             Patient code
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="MTG-1234-5678" autoComplete="off" />
+            <input name="patient-code" type="text" value={code} onChange={(e) => setCode(e.target.value)} placeholder="MTG-1234-5678" autoComplete="off" autoCapitalize="characters" spellCheck={false} data-lpignore="true" data-1p-ignore />
           </label>
           <label className="a-field">
             PIN
-            <input type="password" inputMode="numeric" autoComplete="off" maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
+            <input name="patient-pin" type="text" className="pin-mask" inputMode="numeric" autoComplete="off" data-lpignore="true" data-1p-ignore maxLength={6} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} />
           </label>
         </div>
         {error && (
